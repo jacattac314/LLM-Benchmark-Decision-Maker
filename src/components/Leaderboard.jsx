@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { getModelsByTask, categories } from '../data/models';
 import './Leaderboard.css';
 
-export default function Leaderboard({ selectedTask, onSelectModel, selectedModel }) {
+export default function Leaderboard({
+  selectedTask,
+  onSelectModel,
+  selectedModel,
+  onConnectModel,
+  connectedModels = {}
+}) {
   const [sortBy, setSortBy] = useState(selectedTask === 'all' ? 'overall' : selectedTask);
   const models = getModelsByTask(selectedTask);
 
@@ -11,6 +17,11 @@ export default function Leaderboard({ selectedTask, onSelectModel, selectedModel
   };
 
   const sortedModels = [...models].sort((a, b) => b.scores[sortBy] - a.scores[sortBy]);
+
+  const handleConnect = (e, model) => {
+    e.stopPropagation();
+    onConnectModel(model);
+  };
 
   return (
     <section className="leaderboard">
@@ -41,6 +52,7 @@ export default function Leaderboard({ selectedTask, onSelectModel, selectedModel
               <th className="col-meta">Cost/1M</th>
               <th className="col-meta">Latency</th>
               <th className="col-bar">Performance</th>
+              <th className="col-action">Connect</th>
             </tr>
           </thead>
           <tbody>
@@ -48,6 +60,7 @@ export default function Leaderboard({ selectedTask, onSelectModel, selectedModel
               const score = model.scores[sortBy];
               const isTop3 = index < 3;
               const isSelected = selectedModel?.id === model.id;
+              const isConnected = connectedModels[model.id];
 
               return (
                 <tr
@@ -81,6 +94,31 @@ export default function Leaderboard({ selectedTask, onSelectModel, selectedModel
                         <div className="score-bar-glow" />
                       </div>
                     </div>
+                  </td>
+                  <td className="col-action">
+                    <button
+                      className={`connect-btn ${isConnected ? 'connected' : ''}`}
+                      onClick={(e) => handleConnect(e, model)}
+                    >
+                      {isConnected ? (
+                        <>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                          </svg>
+                          <span>Connected</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                            <polyline points="15 3 21 3 21 9" />
+                            <line x1="10" y1="14" x2="21" y2="3" />
+                          </svg>
+                          <span>Connect</span>
+                        </>
+                      )}
+                    </button>
                   </td>
                 </tr>
               );
